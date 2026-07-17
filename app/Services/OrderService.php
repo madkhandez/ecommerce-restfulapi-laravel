@@ -8,6 +8,7 @@ use App\Repositories\Contracts\OrderRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use App\Jobs\SendOrderConfirmationEmail;
 
 class OrderService
 {
@@ -97,6 +98,9 @@ class OrderService
             }
 
             DB::commit();
+
+            // Dispatch confirmation email
+            SendOrderConfirmationEmail::dispatch($order);
 
             return $order->load('items');
         } catch (\Exception $e) {
