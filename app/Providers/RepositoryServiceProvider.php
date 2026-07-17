@@ -25,6 +25,11 @@ class RepositoryServiceProvider extends ServiceProvider
             \App\Repositories\Contracts\ProductRepositoryInterface::class,
             \App\Repositories\Eloquent\EloquentProductRepository::class
         );
+
+        $this->app->bind(
+            \App\Repositories\Contracts\OrderRepositoryInterface::class,
+            \App\Repositories\Eloquent\EloquentOrderRepository::class
+        );
     }
 
     /**
