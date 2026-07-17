@@ -20,12 +20,14 @@ class CategoryController extends Controller
     public function index(): JsonResponse
     {
         $categories = $this->categoryService->getAllCategories();
+
         return $this->success(CategoryResource::collection($categories), 'Categories retrieved');
     }
 
     public function store(CategoryRequest $request): JsonResponse
     {
         $category = $this->categoryService->createCategory($request->validated());
+
         return $this->success(new CategoryResource($category), 'Category created', 201);
     }
 
@@ -37,12 +39,14 @@ class CategoryController extends Controller
     public function update(CategoryRequest $request, Category $category): JsonResponse
     {
         $this->categoryService->updateCategory($category, $request->validated());
+
         return $this->success(new CategoryResource($category->fresh()), 'Category updated');
     }
 
     public function destroy(Category $category): JsonResponse
     {
         $this->categoryService->deleteCategory($category);
+
         return $this->success(null, 'Category deleted');
     }
 }

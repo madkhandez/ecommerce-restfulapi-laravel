@@ -28,6 +28,7 @@ class CategoryService
         if (empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
+
         return $this->categoryRepository->create($data);
     }
 
@@ -36,6 +37,7 @@ class CategoryService
         if (isset($data['name']) && empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
+
         return $this->categoryRepository->update($category, $data);
     }
 

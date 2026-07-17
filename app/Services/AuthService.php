@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use App\Models\User;
 
 class AuthService
 {
@@ -16,6 +16,7 @@ class AuthService
     public function register(array $data): User
     {
         $data['password'] = Hash::make($data['password']);
+
         return $this->userRepository->create($data);
     }
 

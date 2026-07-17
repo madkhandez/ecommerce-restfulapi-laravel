@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
+use App\Jobs\SendOrderConfirmationEmail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Repositories\Contracts\OrderRepositoryInterface;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use App\Jobs\SendOrderConfirmationEmail;
 
 class OrderService
 {
@@ -24,11 +24,11 @@ class OrderService
     public function getOrderById(int $id, int $userId, bool $isAdmin = false): ?Order
     {
         $order = $this->orderRepository->find($id);
-        
-        if ($order && !$isAdmin && $order->user_id !== $userId) {
+
+        if ($order && ! $isAdmin && $order->user_id !== $userId) {
             throw new HttpException(403, 'Unauthorized access to order');
         }
-        
+
         return $order;
     }
 
@@ -46,7 +46,7 @@ class OrderService
             $productId = $item['product_id'];
             $quantity = $item['quantity'];
 
-            if (!$products->has($productId)) {
+            if (! $products->has($productId)) {
                 throw new HttpException(400, "Product not found: {$productId}");
             }
 
@@ -68,7 +68,7 @@ class OrderService
             // Queue the stock update
             $updates[] = [
                 'product' => $product,
-                'quantity' => $quantity
+                'quantity' => $quantity,
             ];
         }
 
@@ -88,8 +88,8 @@ class OrderService
             }
 
             // Execute stock decrements (MongoDB)
-            // Note: MongoDB doesn't participate in MySQL transaction. 
-            // In a true distributed system, we'd use a saga pattern. 
+            // Note: MongoDB doesn't participate in MySQL transaction.
+            // In a true distributed system, we'd use a saga pattern.
             // For this portfolio, we do it after MySQL succeeds.
             foreach ($updates as $update) {
                 $product = $update['product'];
@@ -105,7 +105,7 @@ class OrderService
             return $order->load('items');
         } catch (\Exception $e) {
             DB::rollBack();
-            throw new HttpException(500, 'Order creation failed: ' . $e->getMessage());
+            throw new HttpException(500, 'Order creation failed: '.$e->getMessage());
         }
     }
 
@@ -137,7 +137,7 @@ class OrderService
             return true;
         } catch (\Exception $e) {
             DB::rollBack();
-            throw new HttpException(500, 'Order cancellation failed: ' . $e->getMessage());
+            throw new HttpException(500, 'Order cancellation failed: '.$e->getMessage());
         }
     }
 }

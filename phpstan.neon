@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+
+    level: 5
+
+    ignoreErrors:
+        - '#Access to an undefined property .*#'
+        - '#Call to an undefined static method .*#'
+        - '#Static call to instance method .*#'
+        - '#Call to protected method increment\(\) of class .*#'
+        - '#Parameter .* of method Illuminate\\Database\\Query\\Builder::whereRaw\(\) expects .*#'
+        - '#Cannot call method decrement\(\) on stdClass.*#'
+        - '#Method .* should return .* but returns Illuminate\\Database\\Eloquent\\Model.*#'

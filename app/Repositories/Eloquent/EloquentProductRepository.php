@@ -12,29 +12,27 @@ class EloquentProductRepository implements ProductRepositoryInterface
     {
         $query = Product::query();
 
-        if (!empty($filters['search'])) {
-            $query->whereRaw([
-                '$text' => [
-                    '$search' => $filters['search']
-                ]
-            ]);
+        if (isset($filters['search'])) {
+            $search = $filters['search'];
+            /** @phpstan-ignore-next-line */
+            $query->whereRaw(['$text' => ['$search' => $search]]);
         }
 
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', (int) $filters['category_id']);
         }
 
-        if (!empty($filters['min_price'])) {
+        if (! empty($filters['min_price'])) {
             $query->where('price', '>=', (float) $filters['min_price']);
         }
 
-        if (!empty($filters['max_price'])) {
+        if (! empty($filters['max_price'])) {
             $query->where('price', '<=', (float) $filters['max_price']);
         }
 
-        if (!empty($filters['attributes']) && is_array($filters['attributes'])) {
+        if (! empty($filters['attributes']) && is_array($filters['attributes'])) {
             foreach ($filters['attributes'] as $key => $value) {
-                $query->where('attributes.' . $key, $value);
+                $query->where('attributes.'.$key, $value);
             }
         }
 

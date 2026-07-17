@@ -2,6 +2,14 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use App\Repositories\Contracts\OrderRepositoryInterface;
+use App\Repositories\Contracts\ProductRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\Eloquent\EloquentCategoryRepository;
+use App\Repositories\Eloquent\EloquentOrderRepository;
+use App\Repositories\Eloquent\EloquentProductRepository;
+use App\Repositories\Eloquent\EloquentUserRepository;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -12,23 +20,23 @@ class RepositoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(
-            \App\Repositories\Contracts\UserRepositoryInterface::class,
-            \App\Repositories\Eloquent\EloquentUserRepository::class
+            UserRepositoryInterface::class,
+            EloquentUserRepository::class
         );
 
         $this->app->bind(
-            \App\Repositories\Contracts\CategoryRepositoryInterface::class,
-            \App\Repositories\Eloquent\EloquentCategoryRepository::class
+            CategoryRepositoryInterface::class,
+            EloquentCategoryRepository::class
         );
 
         $this->app->bind(
-            \App\Repositories\Contracts\ProductRepositoryInterface::class,
-            \App\Repositories\Eloquent\EloquentProductRepository::class
+            ProductRepositoryInterface::class,
+            EloquentProductRepository::class
         );
 
         $this->app->bind(
-            \App\Repositories\Contracts\OrderRepositoryInterface::class,
-            \App\Repositories\Eloquent\EloquentOrderRepository::class
+            OrderRepositoryInterface::class,
+            EloquentOrderRepository::class
         );
     }
 

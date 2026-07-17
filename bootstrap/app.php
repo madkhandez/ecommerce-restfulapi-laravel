@@ -1,9 +1,14 @@
 <?php
 
+use App\Exceptions\DomainException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,26 +25,26 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*'),
         );
 
-        $exceptions->render(function (\Throwable $e, Request $request) {
+        $exceptions->render(function (Throwable $e, Request $request) {
             if ($request->is('api/*')) {
                 $statusCode = 500;
                 $message = 'Server Error';
                 $errors = null;
 
-                if ($e instanceof \Illuminate\Validation\ValidationException) {
+                if ($e instanceof ValidationException) {
                     $statusCode = 422;
                     $message = $e->getMessage();
                     $errors = $e->errors();
-                } elseif ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
+                } elseif ($e instanceof HttpException) {
                     $statusCode = $e->getStatusCode();
                     $message = $e->getMessage();
-                } elseif ($e instanceof \Illuminate\Auth\AuthenticationException) {
+                } elseif ($e instanceof AuthenticationException) {
                     $statusCode = 401;
                     $message = 'Unauthenticated.';
-                } elseif ($e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
+                } elseif ($e instanceof ModelNotFoundException) {
                     $statusCode = 404;
                     $message = 'Resource not found.';
-                } elseif ($e instanceof \App\Exceptions\DomainException) {
+                } elseif ($e instanceof DomainException) {
                     $statusCode = $e->getStatusCode();
                     $message = $e->getMessage();
                 } else {

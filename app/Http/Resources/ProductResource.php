@@ -5,6 +5,9 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin \App\Models\Product
+ */
 class ProductResource extends JsonResource
 {
     /**
@@ -15,15 +18,15 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => (string) $this->_id,
-            'name' => $this->name,
-            'sku' => $this->sku,
-            'category_id' => $this->category_id,
-            'price' => $this->price,
-            'stock' => $this->stock,
-            'attributes' => $this->attributes ?? [],
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'id' => (string) $this->resource->_id,
+            'name' => $this->resource->name,
+            'sku' => $this->resource->sku,
+            'category_id' => $this->resource->category_id,
+            'price' => $this->resource->price,
+            'stock' => $this->resource->stock,
+            'attributes' => $this->resource->attributes ?? [],
+            'created_at' => $this->resource->created_at,
+            'updated_at' => $this->resource->updated_at,
         ];
     }
 }

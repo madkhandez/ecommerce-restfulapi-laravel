@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -30,11 +31,11 @@ class CatalogSeeder extends Seeder
         $categoryIds = Category::pluck('id')->toArray();
 
         // 2. Seed 50,000 Products in chunks
-        $faker = \Faker\Factory::create();
-        
+        $faker = Factory::create();
+
         $totalProducts = 50000;
         $chunkSize = 1000;
-        
+
         // Truncate products first
         Product::truncate();
 
@@ -51,7 +52,7 @@ class CatalogSeeder extends Seeder
             for ($j = 0; $j < $chunkSize; $j++) {
                 $category = $categories[array_rand($categories)];
                 $categoryId = Category::where('slug', $category['slug'])->first()->id;
-                
+
                 $attrs = [];
                 if (isset($attributesSets[$category['slug']])) {
                     foreach ($attributesSets[$category['slug']] as $attrName => $values) {

@@ -24,7 +24,7 @@ class ProductRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'sku' => 'required|string|max:255|unique:products,sku,' . ($this->product?->_id ?? ''),
+            'sku' => 'required|string|max:255|unique:mongodb.products,sku,' . ($this->route('id') ?? ''),
             'category_id' => 'required|integer|exists:categories,id',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
