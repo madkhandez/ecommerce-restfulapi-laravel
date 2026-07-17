@@ -15,12 +15,9 @@ class ProductService
 
     public function getProducts(array $filters, int $perPage = 15): CursorPaginator
     {
-        $cacheKey = 'products_listing_'.md5(json_encode($filters).'_'.$perPage);
-
-        // Cache for 10 minutes. Invalidation can happen on product create/update.
-        return Cache::tags(['products'])->remember($cacheKey, 600, function () use ($filters, $perPage) {
-            return $this->productRepository->searchAndFilter($filters, $perPage);
-        });
+        // Removed Cache::remember here because caching CursorPaginator objects 
+        // with MongoDB models can sometimes result in __PHP_Incomplete_Class upon deserialization.
+        return $this->productRepository->searchAndFilter($filters, $perPage);
     }
 
     public function getProductById(string $id): ?Product

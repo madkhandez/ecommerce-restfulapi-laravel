@@ -36,6 +36,16 @@ class EloquentProductRepository implements ProductRepositoryInterface
             }
         }
 
+        if (! empty($filters['badge'])) {
+            if ($filters['badge'] === 'premium') {
+                $query->where('price', '>', 500);
+            } elseif ($filters['badge'] === 'low_stock') {
+                $query->where('stock', '<', 10)->where('stock', '>', 0);
+            } elseif ($filters['badge'] === 'new') {
+                $query->where('created_at', '>', now()->subDays(30));
+            }
+        }
+
         $sortField = $filters['sort_by'] ?? 'created_at';
         $sortOrder = ($filters['sort_order'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
