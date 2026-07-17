@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel + MongoDB E-Commerce API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A production-grade REST API for an online retailer built with Laravel 11/12, MySQL, MongoDB, and Redis.
 
-## About Laravel
+## Architecture
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+This project implements a clean architecture pattern to handle high-volume product catalogs alongside ACID-compliant transactional data.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* **MySQL**: Stores relational, transactional data (`users`, `orders`, `categories`).
+* **MongoDB**: Stores high-volume, unstructured product catalogs (`products`).
+* **Redis**: Used for caching (tag-based caching for products), queuing (background jobs), and rate limiting.
+* **Service/Repository Pattern**: Business logic is decoupled from controllers and database logic is encapsulated in repositories.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+* Docker and Docker Compose
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Quick Start (Docker)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Clone the repository.
+2. Copy the environment file: `cp .env.example .env`
+3. Bring up the Docker containers: `docker compose up -d`
+4. Install dependencies: `docker compose exec app composer install`
+5. Generate application key: `docker compose exec app php artisan key:generate`
+6. Run MySQL and MongoDB migrations: `docker compose exec app php artisan migrate`
+7. Seed the database (creates an Admin, 10 Categories, and 50,000 Products): `docker compose exec app php artisan db:seed`
+8. Create MongoDB Indexes: `docker compose exec app php artisan db:mongo-indexes`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+The API will be available at `http://localhost:8000`.
 
-## Agentic Development
+## API Endpoints
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Authentication
+* `POST /api/register` - Register a new user
+* `POST /api/login` - Login and receive a Sanctum token
+* `POST /api/logout` - Logout (requires token)
+* `GET /api/me` - Get current user profile (requires token)
 
-```bash
-composer require laravel/boost --dev
+### Products (MongoDB)
+* `GET /api/products` - List products (cursor pagination, caching, rate limited)
+  * Supports `?category_id=X`, `?min_price=X`, `?max_price=X`, `?search=query`
+* `GET /api/products/{id}` - Get a single product
+* `POST /api/products` - Create a product (Admin only, invalidates cache)
+* `PUT /api/products/{id}` - Update a product (Admin only, invalidates cache)
+* `DELETE /api/products/{id}` - Delete a product (Admin only, invalidates cache)
 
-php artisan boost:install
-```
+### Categories (MySQL)
+* `GET /api/categories` - List categories
+* `POST /api/categories` - Create a category (Admin only)
+* `PUT /api/categories/{id}` - Update a category (Admin only)
+* `DELETE /api/categories/{id}` - Delete a category (Admin only)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Orders (MySQL + MongoDB)
+* `GET /api/orders` - List current user's orders
+* `POST /api/orders` - Create a new order (ACID compliant transaction across MySQL and MongoDB)
+* `GET /api/orders/{id}` - Get order details
 
-## Contributing
+## Testing & Quality
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+* **PHPUnit**: Feature and unit tests run against an in-memory SQLite database and test MongoDB instance.
+  * Run tests: `docker compose exec app php artisan test`
+* **Larastan/PHPStan**: Static analysis configured for Level 5.
+  * Run static analysis: `docker compose exec app ./vendor/bin/phpstan analyse`
+* **Laravel Pint**: Code style fixer.
+  * Run code style check: `docker compose exec app ./vendor/bin/pint --test`
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## CI/CD
+A GitHub Actions workflow is included (`.github/workflows/ci.yml`) to automatically run static analysis, code styling checks, and the PHPUnit test suite on push to `main`.
